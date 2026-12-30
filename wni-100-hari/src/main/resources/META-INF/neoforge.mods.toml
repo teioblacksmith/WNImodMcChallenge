@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="wni100"
+version="${version}"
+displayName="WNI 100 Hari"
+description='''Tantangan 100 hari dari nol sampai bunuh Ender Dragon, dengan tingkat kesulitan WNI.'''
+
+[[mixins]]
+config="wni100.mixins.json"
+
+[[dependencies.wni100]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.229,)"
+
+[[dependencies.wni100]]
+modId="modewni"
+type="incompatible"
+versionRange="[0,)"
+reason="Jangan pasang Mode WNI dan WNI 100 Hari bersamaan, efeknya jadi dobel."
+side="BOTH"
