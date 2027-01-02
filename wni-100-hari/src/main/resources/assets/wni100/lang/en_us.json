@@ -1,4 +1,13 @@
 {
   "wni100.sulit.hidup": "WNI (Bisa Respawn)",
-  "wni100.sulit.satu": "WNI (1 Nyawa)"
+  "wni100.sulit.satu": "WNI (1 Nyawa)",
+  "wni100.tombol.mati": "WNI: Mati",
+  "wni100.tombol.respawn": "WNI: Respawn",
+  "wni100.tombol.satu": "WNI: 1 Nyawa",
+  "wni100.tombol.buat": "Klik untuk pilih mode WNI. Di dalam dunia kesulitan otomatis jadi Hard.",
+  "wni100.tombol.mulai": "Mulai tantangan WNI 100 Hari di dunia ini.",
+  "wni100.tombol.jalan": "Tantangan sedang jalan. Hentikan dengan /wni stop (perlu cheats).",
+  "wni100.mulai.judul": "Mulai WNI 100 Hari di dunia ini?",
+  "wni100.mulai.ingat1": "Tidak bisa dimatikan tanpa cheats.",
+  "wni100.mulai.ingat2": "1 Nyawa: kalau mati, jadi penonton (spectator)."
 }

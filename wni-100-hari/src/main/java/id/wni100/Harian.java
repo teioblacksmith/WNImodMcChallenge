@@ -1,14 +1,12 @@
 package id.wni100;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -18,7 +16,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Jalannya 100 hari: penghitung hari, pajak, naga, gerudukan. */
+/** Jalannya 100 hari: penghitung hari, kelaparan, naga, gerudukan. */
 public final class Harian {
     private Harian() {}
 
@@ -31,6 +29,17 @@ public final class Harian {
         // Pilihan hanya berlaku untuk dunia yang benar-benar baru.
         if (pilihan != Data.MATI && server.overworld().getGameTime() < 20) data.mulai(server, pilihan);
         Aturan.atur(data.mode != Data.MATI, data.hari);
+    }
+
+    /** Memulai tantangan di dunia yang sudah ada, dari tombol di menu pause (single player). */
+    public static void mulaiDariMenu(MinecraftServer server, int mode) {
+        Data data = Data.ambil(server);
+        if (data.mode != Data.MATI || mode == Data.MATI) return;
+        data.mulai(server, mode);
+        Aturan.atur(true, data.hari);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            judul(p, "§cMODE WNI AKTIF", "Tantangan 100 hari dimulai dari hari ke-1");
+        }
     }
 
     @SubscribeEvent
@@ -105,22 +114,20 @@ public final class Harian {
     }
 
     static void judul(ServerPlayer p, String besar, String kecil) {
-        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(kecil)));
-        p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(besar)));
-        p.sendSystemMessage(Component.literal(besar + " §7- " + kecil));
+        Kabar.kirim(p, besar, kecil);
     }
 
     private static void banjir(ServerPlayer p) {
         if (!p.level().isRainingAt(p.blockPosition().above())) return;
         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false, true));
         if (Data.jeda(p, "banjir", 6000)) {
-            p.sendSystemMessage(Component.literal("§9Banjir! Jalanmu jadi lambat selama kehujanan."));
+            Kabar.kirim(p, "§9BANJIR", "Jalanmu jadi lambat selama kehujanan.");
         }
     }
 
     private static void matiLampu(ServerPlayer p) {
         p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 20 * 30, 0, false, false, true));
-        p.sendSystemMessage(Component.literal("§8Mati lampu bergilir. Harap bersabar."));
+        Kabar.kirim(p, "§7MATI LAMPU", "Pemadaman bergilir. Harap bersabar.");
     }
 
     private static void hariBaru(ServerPlayer p, Data data, int hariLama) {
@@ -129,28 +136,43 @@ public final class Harian {
         if (fase != Aturan.fase(hariLama) && hari <= Aturan.BATAS_HARI) {
             judul(p, "§6Fase " + fase + ": " + Aturan.namaFase(fase), "Monster makin kuat, harga makin mahal");
         }
-        p.sendSystemMessage(Component.literal(String.format("§eHari ke-%d dari 100. Inflasi x%.2f.",
-                hari, Aturan.inflasi())));
+        Kabar.kirim(p, "§eHARI KE-" + hari, String.format("Dari 100 hari. Inflasi x%.2f.", Aturan.inflasi()));
         if (data.menang != 0) return;
 
         if (Geruduk.hariGeruduk(hari)) {
-            p.sendSystemMessage(Component.literal("§cTanggal tua: malam ini ada gerudukan dan kamu tidak bisa tidur."));
+            Kabar.kirim(p, "§cTANGGAL TUA", "Malam ini ada gerudukan dan kamu tidak bisa tidur.");
         }
         if (p.getRandom().nextFloat() < 0.08f) {
             ItemStack bansos = new ItemStack(Items.BREAD, 3);
             if (!p.getInventory().add(bansos)) p.drop(bansos, false);
-            p.sendSystemMessage(Component.literal("§aKamu dapat bansos: 3 roti. Tumben."));
+            Kabar.kirim(p, "§aBANSOS CAIR", "Kamu dapat 3 roti. Tumben.");
         }
-        // Pajak tiap 3 hari (tetap tertagih kalau harinya terlompati).
+        // Tiap 3 hari (tetap kena kalau harinya terlompati): kelaparan, lalu utang ditagih.
         if (hari / 3 == hariLama / 3) return;
-        int pajak = (int) Math.max(fase + 1, Math.min(64, Math.ceil(Uang.hitung(p, Items.EMERALD) * 0.10)));
-        int tagihan = pajak + Data.utang(p);
-        int dibayar = Uang.ambilEmerald(p, tagihan);
-        Data.aturUtang(p, tagihan - dibayar);
+        kelaparan(p, fase);
+        tagihUtang(p);
+    }
+
+    private static void kelaparan(ServerPlayer p, int fase) {
+        FoodData makan = p.getFoodData();
+        // Lapar makin parah tiap fase, tapi tidak langsung sampai habis.
+        makan.setFoodLevel(Math.max(Math.min(2, makan.getFoodLevel()), makan.getFoodLevel() - (4 + 2 * fase)));
+        makan.setSaturation(0f);
+        p.addEffect(new MobEffectInstance(MobEffects.HUNGER, 20 * 30, 0, false, false, true));
+        Kabar.kirim(p, "§cKELAPARAN", "Harga beras naik. Perutmu kosong, cepat cari makan!");
+    }
+
+    private static void tagihUtang(ServerPlayer p) {
         int utang = Data.utang(p);
-        p.sendSystemMessage(Component.literal("§cPajak " + pajak + " emerald. Terbayar " + dibayar
-                + (utang > 0 ? ", utangmu sekarang " + utang + "." : ", lunas.")));
-        if (utang >= 5) Penagih.kirim(p);
-        else if (utang == 0) Penagih.usir(p.server, p);
+        if (utang <= 0) {
+            Penagih.usir(p.server, p);
+            return;
+        }
+        int dibayar = Uang.ambilEmerald(p, utang);
+        Data.aturUtang(p, utang - dibayar);
+        int sisa = Data.utang(p);
+        Kabar.kirim(p, "§cTAGIHAN UTANG", "Terbayar " + dibayar + " emerald. Sisa utang " + sisa + ".");
+        if (sisa >= 5) Penagih.kirim(p);
+        else if (sisa == 0) Penagih.usir(p.server, p);
     }
 }

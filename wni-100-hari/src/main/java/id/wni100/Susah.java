@@ -1,5 +1,6 @@
 package id.wni100;
 
+import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -25,11 +26,11 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
@@ -37,14 +38,11 @@ import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.block.CropGrowEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Semua kesulitan yang dipicu kejadian di dalam game. */
 public final class Susah {
     private Susah() {}
-
-    private static void kabari(ServerPlayer p, String pesan) {
-        p.sendSystemMessage(Component.literal(pesan));
-    }
 
     // ---- Harga villager ikut inflasi ----
 
@@ -114,7 +112,7 @@ public final class Susah {
             disunat = true;
         }
         event.getDrops().removeIf(jatuh -> jatuh.getItem().isEmpty());
-        if (disunat) kabari(p, "§6Hasil tambangmu dikorupsi sebagian.");
+        if (disunat) Kabar.kirim(p, "§6KORUPSI", "Hasil tambangmu disunat sebagian.");
     }
 
     // ---- Barang KW: alat cepat rusak ----
@@ -126,20 +124,6 @@ public final class Susah {
         if (!alat.isDamageableItem() || alat.getMaxDamage() - alat.getDamageValue() <= 2) return;
         if (event.getState().getDestroySpeed(event.getLevel(), event.getPos()) <= 0) return;
         alat.hurtAndBreak(1, p, EquipmentSlot.MAINHAND);
-    }
-
-    // ---- Parkir liar ----
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void turun(EntityMountEvent event) {
-        if (!event.isDismounting() || !(event.getEntityMounting() instanceof ServerPlayer p)) return;
-        if (!Aturan.kena(p) || !p.isAlive() || p.hasDisconnected() || !Data.jeda(p, "parkir", 1200)) return;
-        if (Uang.ambilEmerald(p, 1) == 1) {
-            kabari(p, "§7Tukang parkir muncul entah dari mana. -1 emerald.");
-        } else {
-            Data.aturUtang(p, Data.utang(p) + 1);
-            kabari(p, "§7Tidak punya uang parkir. Utang +1.");
-        }
     }
 
     // ---- Paspor ke Nether dan visa ke End ----
@@ -156,19 +140,21 @@ public final class Susah {
         if (Uang.hitung(p, Items.EMERALD) >= emerald && Uang.hitung(p, Items.PAPER) >= 1) {
             Uang.ambilEmerald(p, emerald);
             Uang.ambil(p, Items.PAPER, 1);
-            kabari(p, "§aDokumen resmi: " + emerald + " emerald + 1 kertas. Selamat jalan.");
+            Kabar.kirim(p, end ? "§aVISA END TERBIT" : "§aPASPOR TERBIT",
+                    "Dibayar " + emerald + " emerald + 1 kertas. Selamat jalan.");
         } else if (Uang.hitung(p, Items.GOLD_INGOT) >= emas) {
             Uang.ambil(p, Items.GOLD_INGOT, emas);
-            kabari(p, "§6Lewat calo: " + emas + " batang emas. Jangan bilang-bilang.");
+            Kabar.kirim(p, "§6LEWAT CALO", "Dibayar " + emas + " batang emas. Jangan bilang-bilang.");
         } else if (end) {
             // Portal End tidak boleh ditolak: di bawahnya ada lava. Biayanya jadi utang.
             int kurang = emerald - Uang.ambilEmerald(p, emerald);
             Data.aturUtang(p, Data.utang(p) + kurang);
-            kabari(p, "§cBerangkat tanpa visa. " + kurang + " emerald jadi utang.");
+            Kabar.kirim(p, "§cSYARAT MASUK THE END",
+                    "Visa: 16 emerald + 1 kertas, atau calo 32 batang emas. Kurang " + kurang + " emerald, jadi utang.");
         } else {
             event.setCanceled(true);
             if (Data.jeda(p, "paspor", 100)) {
-                kabari(p, "§cMau #KaburAjaDulu? Paspor: 5 emerald + 1 kertas, atau calo 12 batang emas.");
+                Kabar.kirim(p, "§cSYARAT MASUK NETHER", "Paspor: 5 emerald + 1 kertas, atau calo 12 batang emas.");
             }
         }
     }
@@ -213,8 +199,18 @@ public final class Susah {
         int diambil = Uang.ambilEmerald(p, Math.min(3, Data.utang(p)));
         if (diambil == 0) return;
         Data.aturUtang(p, Data.utang(p) - diambil);
-        kabari(p, "§cDebt collector merampas " + diambil + " emerald.");
+        Kabar.kirim(p, "§cDEBT COLLECTOR", "Dirampas " + diambil + " emerald.");
         if (Data.utang(p) <= 0) pelaku.discard();
+    }
+
+    // ---- Pencapaian tampil di atas layar ----
+
+    @SubscribeEvent
+    public static void pencapaian(AdvancementEvent.AdvancementEarnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !Aturan.aktif()) return;
+        event.getAdvancement().value().display().filter(DisplayInfo::shouldAnnounceChat).ifPresent(d ->
+                PacketDistributor.sendToPlayer(p, new Kabar(
+                        Component.literal("PENCAPAIAN: ").append(d.getTitle()), d.getDescription())));
     }
 
     // ---- Antrean BPJS ----
@@ -235,6 +231,6 @@ public final class Susah {
         Data data = Data.ambil(p.server);
         if (data.menang != 0 || !Geruduk.hariGeruduk(data.hari)) return;
         event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
-        kabari(p, "§7Tidak bisa tidur, kepikiran cicilan. Siap-siap gerudukan.");
+        Kabar.kirim(p, "§7TIDAK BISA TIDUR", "Kepikiran cicilan. Siap-siap gerudukan.");
     }
 }

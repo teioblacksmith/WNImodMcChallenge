@@ -1,6 +1,7 @@
 package id.wni100.client;
 
 import id.wni100.Data;
+import id.wni100.KabarKlien;
 import id.wni100.Pilihan;
 import id.wni100.StatusKlien;
 import net.minecraft.client.gui.components.CycleButton;
@@ -20,7 +21,10 @@ public final class KlienSetup {
 
     public static void pasang() {
         NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Post e) -> Hud.gambar(e.getGuiGraphics()));
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> StatusKlien.reset());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            StatusKlien.reset();
+            KabarKlien.reset();
+        });
         // Layar buat dunia yang baru dibuka selalu mulai tanpa WNI.
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening e) -> {
             if (e.getNewScreen() instanceof CreateWorldScreen && e.getNewScreen() != layarBuat) {
@@ -28,6 +32,8 @@ public final class KlienSetup {
                 Pilihan.mode = Data.MATI;
             }
         });
+        // Tombol "Mode WNI" tersendiri di layar buat dunia dan menu pause.
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> TombolMode.pasang(e));
         // Di dalam dunia WNI, tombol Difficulty di Options dibuat abu-abu.
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> {
             if (!(e.getScreen() instanceof OptionsScreen) || !TombolSulit.terkunci()) return;

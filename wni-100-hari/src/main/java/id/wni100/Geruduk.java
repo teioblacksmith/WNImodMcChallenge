@@ -1,7 +1,6 @@
 package id.wni100;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +31,7 @@ final class Geruduk {
             int jumlah = 4 + 2 * Aturan.fase();
             if (data.hari == Aturan.BATAS_HARI) jumlah *= 2;
             for (int i = 0; i < jumlah; i++) satu(dunia, p);
-            p.sendSystemMessage(Component.literal("§4GERUDUKAN! Monster mengepung rumahmu."));
+            Kabar.kirim(p, "§4GERUDUKAN!", "Monster mengepung rumahmu.");
         }
         if (muncul) {
             data.geruduk = data.hari;

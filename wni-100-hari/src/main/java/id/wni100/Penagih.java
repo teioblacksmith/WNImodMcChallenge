@@ -55,6 +55,6 @@ final class Penagih {
         v.setCustomNameVisible(true);
         v.setTarget(p);
         level.addFreshEntity(v);
-        p.sendSystemMessage(Component.literal("§cDebt collector datang menagih! Bayar dengan /wni bayarutang"));
+        Kabar.kirim(p, "§cDEBT COLLECTOR DATANG", "Bayar utang dengan /wni bayarutang");
     }
 }

@@ -4,12 +4,14 @@ Mulai dari nol, bunuh Ender Dragon sebelum hari ke-100 habis. Berdiri sendiri.
 Jangan dipasang bersamaan dengan Mode WNI.
 
 ## Cara mulai
-1. Create New World.
-2. Tekan tombol Difficulty sampai muncul "WNI (Bisa Respawn)" atau "WNI (1 Nyawa)"
-   (urutannya setelah Hard).
-3. Di dalam dunia, kesulitannya terkunci.
+Ada tombol **WNI** tersendiri:
+- **Dunia baru:** di layar Create New World (kiri atas, di bawah tab). Klik untuk ganti:
+  WNI: Mati, WNI: Respawn, WNI: 1 Nyawa. Kesulitan otomatis jadi Hard di dalam dunia.
+- **Dunia yang sudah ada:** tekan Esc, lalu tombol WNI di pojok kiri atas. Di single player tidak perlu
+  cheats. Di server perlu op. Untuk menghentikan: `/wni stop` (perlu cheats).
 
-Untuk server atau dunia lama (op/cheats): /wni mulai hidup  atau  /wni mulai satunyawa
+Tombol Difficulty di Create New World juga masih bisa dipakai (setelah Hard).
+Nama mod di menu Mods: **WNI 100 Hari**, versi 1.1.0.
 
 ## Perintah
 - /wni info
@@ -25,7 +27,10 @@ Untuk server atau dunia lama (op/cheats): /wni mulai hidup  atau  /wni mulai sat
 | 76-100 | Krisis Moneter | nyawa +90%, pukulan +50% |
 
 - Tiap hari ke-10, 20, ... 100: gerudukan monster di malam hari, tidak bisa tidur.
-- Tiap 3 hari: pajak 10% emerald (minimal 2 sampai 5 sesuai fase). Utang 5 ke atas: debt collector.
+- Tiap 3 hari: **kelaparan** (bar makanan turun 3 sampai 6 paha sesuai fase, plus efek Hunger 30 detik).
+  Utang yang ada ditagih di hari yang sama. Utang 5 ke atas: debt collector.
+- Hari, utang, dan hitungan mundur tampil sebagai scoreboard di kanan layar.
+- Kabar (syarat masuk Nether/End, pencapaian, bansos, dll.) tampil di bagian atas layar.
 - Ender Dragon: nyawa 2x, serangan 1,5x.
 - Lewat hari ke-100 tanpa membunuh naga: gagal (masih boleh lanjut main).
 
@@ -39,7 +44,6 @@ Untuk server atau dunia lama (op/cheats): /wni mulai hidup  atau  /wni mulai sat
 | Barang KW | Alat rusak dua kali lebih cepat saat menambang |
 | Gas langka | Bahan bakar furnace setengah |
 | Gagal panen | Tanaman sering gagal tumbuh |
-| Tukang parkir | Turun dari kendaraan bayar 1 emerald |
 | Paspor Nether | 5 emerald + 1 kertas, atau calo 12 batang emas |
 | Visa End | 16 emerald + 1 kertas, atau calo 32 batang emas (tanpa itu jadi utang) |
 | Antrean BPJS | Penyembuhan setengah |

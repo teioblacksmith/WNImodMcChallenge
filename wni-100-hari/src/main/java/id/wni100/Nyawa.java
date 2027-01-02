@@ -1,6 +1,5 @@
 package id.wni100;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,7 +20,7 @@ public final class Nyawa {
             return;
         }
         Data.aturUtang(p, Data.utang(p) + 3);
-        p.sendSystemMessage(Component.literal("§cTagihan rumah sakit belum dibayar. Utang +3."));
+        Kabar.kirim(p, "§cRUMAH SAKIT", "Tagihan belum dibayar. Utang +3.");
         p.setHealth(14f);
         p.getFoodData().setFoodLevel(14);
     }
@@ -31,8 +30,8 @@ public final class Nyawa {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         Data data = Data.ambil(p.server);
         if (data.mode != Data.MATI) {
-            p.sendSystemMessage(Component.literal("§cWNI 100 Hari: hari ke-" + data.hari
-                    + ". Bunuh Ender Dragon sebelum hari ke-100 habis. (/wni info)"));
+            Kabar.kirim(p, "§cWNI 100 HARI", "Hari ke-" + data.hari
+                    + ". Bunuh Ender Dragon sebelum hari ke-100 habis.");
         }
     }
 }

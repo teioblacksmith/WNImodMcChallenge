@@ -25,7 +25,7 @@ public final class TombolSulit {
     /** Mengembalikan kesulitan tujuan kalau langkahnya menyangkut WNI, selain itu null. */
     public static Difficulty putar(Difficulty sekarang, int delta) {
         if (diDalamDunia()) return null;
-        int lama = Pilihan.mode;
+        int lama = sekarang == Difficulty.HARD ? Pilihan.mode : Data.MATI;
         boolean maju = delta > 0;
         int baru;
         if (lama == Data.MATI) {
